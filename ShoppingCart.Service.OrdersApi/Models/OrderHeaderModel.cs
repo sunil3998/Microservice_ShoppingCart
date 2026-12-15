@@ -23,6 +23,6 @@ namespace ShoppingCart.Service.OrdersApi.Models
         public string? PaymentStatus { get; set; } = "Pending";
         public string? PaymentIntentId { get; set; }
         public string? StripeSessionId { get; set; }
-        public IEnumerable<OrderDetailsModel>? OrderDetails { get; set; }
+        public IEnumerable<OrderDetailsModel> OrderDetails { get; set; }
     }
 }

@@ -12,7 +12,7 @@ namespace ShoppingCart.Service.OrdersApi.Utility
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var token = _httpContextAccessor.HttpContext.Request.Headers["Authorization"].ToString();
+            var token = _httpContextAccessor?.HttpContext?.Request?.Headers["Authorization"].ToString();
             if (!string.IsNullOrEmpty(token))
             {
                 request.Headers.Add("Authorization", token);

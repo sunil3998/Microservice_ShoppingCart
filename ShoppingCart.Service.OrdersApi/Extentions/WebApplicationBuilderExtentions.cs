@@ -14,7 +14,7 @@ namespace ShoppingCart.Service.OrdersApi.Extentions
             var issuer = settingSection.GetValue<string>("Issuer");
             var audience = settingSection.GetValue<string>("Audience");
 
-            var key = Encoding.ASCII.GetBytes(secretKey);
+            var key = Encoding.ASCII.GetBytes(secretKey!);
 
             builder.Services.AddAuthentication(x =>
             {

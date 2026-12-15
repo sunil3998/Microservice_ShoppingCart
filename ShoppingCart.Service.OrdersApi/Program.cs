@@ -61,9 +61,12 @@ namespace ShoppingCart.Service.OrdersApi
             Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
             Services.AddHttpClient("Product", u => u.BaseAddress =
-            new Uri(Configuration["ServiceUrls:ProductApi"])).AddHttpMessageHandler<BackendApiAuthenticationHttpClientHandler>();
+       new Uri(Configuration["ServiceUrls:ProductApi"]!))
+       .AddHttpMessageHandler<BackendApiAuthenticationHttpClientHandler>();
+
             Services.AddHttpClient("Cart", u => u.BaseAddress =
-            new Uri(Configuration["ServiceUrls:CartApi"])).AddHttpMessageHandler<BackendApiAuthenticationHttpClientHandler>();
+                new Uri(Configuration["ServiceUrls:CartApi"]!))
+                .AddHttpMessageHandler<BackendApiAuthenticationHttpClientHandler>();
 
             builder.AddAppAuthentication();
             builder.Services.AddAuthorization();

@@ -15,9 +15,9 @@ namespace ShoppingCart.GatewaySolution.Extentions
 
             var secretKey = jwtOptions.Secret;
             var issuer = jwtOptions.Issuer;
-            var audience = jwtOptions.audience;
+            var audience = jwtOptions.Audience;
 
-            var key = Encoding.ASCII.GetBytes(secretKey);
+            var key = Encoding.ASCII.GetBytes(secretKey!);
 
             builder.Services.AddAuthentication(x =>
             {

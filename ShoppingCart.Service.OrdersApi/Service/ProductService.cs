@@ -21,9 +21,11 @@ namespace ShoppingCart.Service.OrdersApi.Service
             var response = await client.GetAsync(productUrl);
             var apiResponse = await response.Content.ReadAsStringAsync();
             var resp = JsonConvert.DeserializeObject<ResponseDto>(apiResponse);
-            if (resp.IsSuccess)
+            if (resp?.IsSuccess == true)
             {
-               return JsonConvert.DeserializeObject<List<ProductsDto>>(Convert.ToString(resp.Result));
+                string json = Convert.ToString(resp?.Result) ?? string.Empty;
+
+                return JsonConvert.DeserializeObject<List<ProductsDto>>(json) ?? new List<ProductsDto>();
             }
             return new List<ProductsDto>();
         }
