@@ -22,7 +22,10 @@ namespace ShoppingCart.Service.OrdersApi.Service
             if (response.IsSuccessStatusCode)
             {
                 var apiResponse = response.Content.ReadAsStringAsync().Result;
-                return await Task.FromResult(JsonConvert.DeserializeObject<ResponseDto>(apiResponse));
+
+                return await Task.FromResult(
+                    JsonConvert.DeserializeObject<ResponseDto>(apiResponse)
+                    ?? new ResponseDto());
             }
             return new ResponseDto
             {

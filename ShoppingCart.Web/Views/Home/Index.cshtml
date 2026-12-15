@@ -13,7 +13,7 @@
             @foreach (var products in Model)
             {
                 <div class="card" style="width: 18rem;">
-                    <img src="@products.ImageUrl" class="card-img-top" alt="...">
+                    <img src="@products.ImageUrl" class="card-img-top" alt="..." style="height:160px;">
                     <div class="card-body">
                         <h5 class="card-title">@products.CategoryName</h5>
                         <p class="card-text">@String.Format("{0:c}",@products.Price)</p>

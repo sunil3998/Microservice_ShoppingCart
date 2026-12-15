@@ -8,7 +8,7 @@ namespace ShoppingCart.Service.OrdersApi.Models.Dto
         public int ProductId { get; set; }
         public ProductsDto? Product { get; set; }
         public int Count { get; set; }
-        public string ProductName { get; set; }
+        public string? ProductName { get; set; }
         public double Price { get; set; }
     }
 }

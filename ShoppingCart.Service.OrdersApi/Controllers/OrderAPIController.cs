@@ -94,7 +94,7 @@ namespace ShoppingCart.Service.OrdersApi.Controllers
                 _response.Result = orderHeaderDto;
 
                 // Remove cart when order is created
-                var cartResponse = await _cartService.RemoveCartWhenCheckout(cartDto.CartHeader.Id);
+                var cartResponse = await _cartService.RemoveCartWhenCheckout(cartDto.CartHeader!.Id);
 
             }
             catch (Exception ex)
@@ -111,7 +111,7 @@ namespace ShoppingCart.Service.OrdersApi.Controllers
         {
             try
             {
-                OrderHeaderModel orderHeader = await _context.OrderHeaders.Where(x => x.OrderHeaderId == orderId).FirstOrDefaultAsync();
+                OrderHeaderModel? orderHeader = await _context.OrderHeaders.Where(x => x.OrderHeaderId == orderId).FirstOrDefaultAsync();
                 if(orderHeader!=null)
                 {
                     if(newStatus==StaticData.Status_Cancelled)
