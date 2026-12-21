@@ -1,19 +1,44 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using ShoppingCart.Service.AuthApi.Data;
 using ShoppingCart.Service.AuthApi.Models;
+using ShoppingCart.Service.AuthApi.Models.Dto;
 using ShoppingCart.Service.AuthApi.Services;
 using ShoppingCart.Service.AuthApi.Services.IServices;
+using ShoppingCart.Service.AuthApi.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 var Configuration = builder.Configuration;
 var Services = builder.Services;
-// Add services to the container.
 
+var connString = Configuration.GetConnectionString("connString");
+if (string.IsNullOrWhiteSpace(connString))
+{
+    throw new InvalidOperationException("ConnectionStrings:connString is missing. Configure it via User Secrets or environment variables.");
+}
+
+var jwtSecret = Configuration["ApiSettings:JwtOptions:Secret"];
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException("ApiSettings:JwtOptions:Secret is missing. Configure it via User Secrets or environment variables.");
+}
+
+var allowedOrigins = Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:5173", "https://localhost:5173" };
+
+Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendCors", policy =>
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials());
+});
 
 Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(Configuration.GetConnectionString("connString"))
+    options => options.UseSqlServer(connString)
 );
 Services.AddIdentity<ApplicationUser, IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddDefaultTokenProviders();
 Services.Configure<JwtOptions>(Configuration.GetSection("ApiSettings:JwtOptions"));
@@ -24,6 +49,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 Services.AddScoped<IJwtTokenGenerate, JwtTokenGenerate>();
 Services.AddScoped<IAuthService, AuthService>();
+Services.AddScoped<IValidator<RegistrationRequestDto>, RegistrationRequestDtoValidator>();
+Services.AddScoped<IValidator<LoginRequestDto>, LoginRequestDtoValidator>();
 
 var app = builder.Build();
 
@@ -35,6 +62,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("FrontendCors");
 app.UseAuthentication();
 app.UseAuthorization();
 

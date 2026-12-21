@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 
 namespace ShoppingCart.Service.OrdersApi.Models.Dto
@@ -8,8 +8,8 @@ namespace ShoppingCart.Service.OrdersApi.Models.Dto
         public int Id { get; set; }
         public string? UserId { get; set; }
         public string? CouponCode { get; set; }
-        public double Discount { get; set; }
-        public double CartTotal { get; set; }
+        public decimal Discount { get; set; }
+        public decimal CartTotal { get; set; }
         [Required]
         public string? Name { get; set; }
         [Required]

@@ -4,10 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using ShoppingCart.Service.CardsApi;
 using ShoppingCart.Service.CartApi.Data;
-using ShoppingCart.Service.CartApi.Extentions;
+using ShoppingCart.Service.CartApi.Extensions;
+using ShoppingCart.Service.CartApi.Repositories;
+using ShoppingCart.Service.CartApi.Repositories.IRepositories;
 using ShoppingCart.Service.CartApi.Service;
 using ShoppingCart.Service.CartApi.Service.IService;
 using ShoppingCart.Service.CartApi.Utility;
+using ShoppingCart.Service.CartApi.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 var Configuration = builder.Configuration;
@@ -15,12 +18,22 @@ var Services = builder.Services;
 
 // Add services to the container.
 
+var connString = Configuration.GetConnectionString("connString");
+if (string.IsNullOrWhiteSpace(connString))
+{
+    throw new InvalidOperationException("ConnectionStrings:connString is missing. Configure it via User Secrets or environment variables.");
+}
+
 builder.Services.AddControllers();
 Services.AddHttpContextAccessor();
 Services.AddScoped<BackendApiAuthenticationHttpClientHandler>();
 Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(Configuration.GetConnectionString("connString"))
+    options => options.UseSqlServer(connString)
 );
+Services.AddScoped<ICartRepository, CartRepository>();
+Services.AddScoped<ICartApplicationService, CartApplicationService>();
+Services.AddScoped<CartUpsertDtoValidator>();
+Services.AddScoped<CartCouponDtoValidator>();
 Services.AddScoped<IProductService, ProductService>();
 Services.AddScoped<ICouponService, CouponService>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -63,7 +76,6 @@ builder.AddAppAuthentication();
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
-builder.Services.AddHttpContextAccessor();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

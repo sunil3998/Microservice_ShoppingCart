@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoppingCart.Service.OrdersApi.Models
 {
@@ -17,7 +18,8 @@ namespace ShoppingCart.Service.OrdersApi.Models
         /// details of the order
         /// </summary>
         public string? Discount { get; set; } 
-        public double OrderTotal { get; set; }
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal OrderTotal { get; set; }
         public DateTime OrderTime { get; set; } = DateTime.Now;
         public string? OrderStatus { get; set; } = "Pending";
         public string? PaymentStatus { get; set; } = "Pending";

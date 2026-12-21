@@ -1,4 +1,4 @@
-﻿
+
 namespace ShoppingCart.Web.Models
 {
     public class OrderDetailsDto
@@ -9,6 +9,6 @@ namespace ShoppingCart.Web.Models
         public ProductsDto? Product { get; set; }
         public int Count { get; set; }
         public string ProductName { get; set; }
-        public double Price { get; set; }
+        public decimal Price { get; set; }
     }
 }

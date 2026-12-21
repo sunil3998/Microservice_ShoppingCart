@@ -50,8 +50,8 @@ namespace ShoppingCart.Service.ProductApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<double>("Price")
-                        .HasColumnType("float");
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -66,7 +66,7 @@ namespace ShoppingCart.Service.ProductApi.Migrations
                             ImageUrl = "",
                             IsActive = true,
                             Name = "Product test",
-                            Price = 200.0
+                            Price = 200m
                         });
                 });
 #pragma warning restore 612, 618

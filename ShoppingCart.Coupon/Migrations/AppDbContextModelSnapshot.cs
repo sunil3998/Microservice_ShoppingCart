@@ -33,14 +33,14 @@ namespace ShoppingCart.Coupon.Migrations
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
 
-                    b.Property<double>("Discount")
-                        .HasColumnType("float");
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<double>("MinimumAmount")
-                        .HasColumnType("float");
+                    b.Property<decimal>("MinimumAmount")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -59,9 +59,9 @@ namespace ShoppingCart.Coupon.Migrations
                         {
                             Id = 1,
                             CouponPicture = new byte[0],
-                            Discount = 200.0,
+                            Discount = 200m,
                             IsActive = true,
-                            MinimumAmount = 50.0,
+                            MinimumAmount = 50m,
                             Title = "Test",
                             Type = "Percentage"
                         });

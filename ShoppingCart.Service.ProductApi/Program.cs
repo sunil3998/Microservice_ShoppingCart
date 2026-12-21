@@ -1,20 +1,36 @@
 using AutoMapper;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using ShoppingCart.Service.ProductApi;
 using ShoppingCart.Service.ProductApi.Data;
-using ShoppingCart.Service.ProductApi.Extentions;
+using ShoppingCart.Service.ProductApi.Extensions;
+using ShoppingCart.Service.ProductApi.Models.Dto;
+using ShoppingCart.Service.ProductApi.Repositories;
+using ShoppingCart.Service.ProductApi.Repositories.IRepositories;
+using ShoppingCart.Service.ProductApi.Services;
+using ShoppingCart.Service.ProductApi.Services.IServices;
+using ShoppingCart.Service.ProductApi.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 var Configuration = builder.Configuration;
 var Services = builder.Services;
 // Add services to the container.
 
+var connString = Configuration.GetConnectionString("connString");
+if (string.IsNullOrWhiteSpace(connString))
+{
+    throw new InvalidOperationException("ConnectionStrings:connString is missing. Configure it via User Secrets or environment variables.");
+}
+
 builder.Services.AddControllers();
 Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(Configuration.GetConnectionString("connString"))
+    options => options.UseSqlServer(connString)
 );
+Services.AddScoped<IProductRepository, ProductRepository>();
+Services.AddScoped<IProductService, ProductService>();
+Services.AddScoped<IValidator<ProductsDto>, ProductDtoValidator>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(option =>
