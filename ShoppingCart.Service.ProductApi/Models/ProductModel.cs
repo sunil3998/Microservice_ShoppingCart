@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoppingCart.Service.ProductApi.Models
@@ -10,8 +10,9 @@ namespace ShoppingCart.Service.ProductApi.Models
         public int Id { get; set; }
         [Required]
         public string Name { get; set; }
-        [Range(1,1000)]
-        public double Price { get; set; }
+        [Range(0.01, 10000000)]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Price { get; set; }
         public string Description { get; set; }
         public string CategoryName { get; set; }
         public string? ImageUrl { get; set; }

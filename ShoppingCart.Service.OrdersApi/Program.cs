@@ -1,13 +1,18 @@
 
 using AutoMapper;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using ShoppingCart.Service.OrdersApi.Data;
-using ShoppingCart.Service.OrdersApi.Extentions;
+using ShoppingCart.Service.OrdersApi.Extensions;
+using ShoppingCart.Service.OrdersApi.Models.Dto;
+using ShoppingCart.Service.OrdersApi.Repositories;
+using ShoppingCart.Service.OrdersApi.Repositories.IRepositories;
 using ShoppingCart.Service.OrdersApi.Service;
 using ShoppingCart.Service.OrdersApi.Service.IService;
 using ShoppingCart.Service.OrdersApi.Utility;
+using ShoppingCart.Service.OrdersApi.Validators;
 
 namespace ShoppingCart.Service.OrdersApi
 {
@@ -20,14 +25,24 @@ namespace ShoppingCart.Service.OrdersApi
             var Services = builder.Services;
             // Add services to the container.
 
+            var connString = Configuration.GetConnectionString("connString");
+            if (string.IsNullOrWhiteSpace(connString))
+            {
+                throw new InvalidOperationException("ConnectionStrings:connString is missing. Configure it via User Secrets or environment variables.");
+            }
+
             builder.Services.AddControllers();
             Services.AddHttpContextAccessor();
             Services.AddScoped<BackendApiAuthenticationHttpClientHandler>();
             Services.AddDbContext<AppDbContext>(
-                options => options.UseSqlServer(Configuration.GetConnectionString("connString"))
+                options => options.UseSqlServer(connString)
             );
+            Services.AddScoped<IOrderRepository, OrderRepository>();
+            Services.AddScoped<IOrderApplicationService, OrderApplicationService>();
+            Services.AddScoped<IValidator<CartDto>, OrderCartDtoValidator>();
             Services.AddScoped<IProductService, ProductService>();
             Services.AddScoped<ICartService, CartService>();
+            Services.AddScoped<ICouponService, CouponService>();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(option =>
@@ -68,11 +83,14 @@ namespace ShoppingCart.Service.OrdersApi
                 new Uri(Configuration["ServiceUrls:CartApi"]!))
                 .AddHttpMessageHandler<BackendApiAuthenticationHttpClientHandler>();
 
+            Services.AddHttpClient("Coupon", u => u.BaseAddress =
+                new Uri(Configuration["ServiceUrls:CouponApi"] ?? "http://localhost:7001"))
+                .AddHttpMessageHandler<BackendApiAuthenticationHttpClientHandler>();
+
             builder.AddAppAuthentication();
             builder.Services.AddAuthorization();
 
             var app = builder.Build();
-            builder.Services.AddHttpContextAccessor();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {

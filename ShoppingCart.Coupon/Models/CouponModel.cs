@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoppingCart.Coupon.Models
@@ -8,11 +8,13 @@ namespace ShoppingCart.Coupon.Models
     {
         [Key]
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string Type { get; set; }
-        public double Discount { get; set; }
-        public double MinimumAmount { get; set; }
-        public byte[] CouponPicture { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Discount { get; set; }
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal MinimumAmount { get; set; }
+        public byte[] CouponPicture { get; set; } = Array.Empty<byte>();
         public bool IsActive { get; set; }
     }
 }

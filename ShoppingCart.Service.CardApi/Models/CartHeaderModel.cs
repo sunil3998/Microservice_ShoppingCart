@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShoppingCart.Service.CartApi.Models
@@ -11,9 +11,9 @@ namespace ShoppingCart.Service.CartApi.Models
         public string? UserId { get; set; }
         public string? CouponCode { get; set; }
         [NotMapped]
-        public double Discount { get; set; }
+        public decimal Discount { get; set; }
         [NotMapped]
-        public double CartTotal { get; set; }
+        public decimal CartTotal { get; set; }
         // Consider initializing the Details collection to avoid null reference exceptions
         public ICollection<CartDetailsModel> CartDetailsModels { get; set; } = new List<CartDetailsModel>();
     }

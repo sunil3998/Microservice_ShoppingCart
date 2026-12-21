@@ -1,13 +1,10 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ShoppingCart.Service.OrdersApi.Models.Dto;
 using ShoppingCart.Service.OrdersApi.Service.IService;
 using ShoppingCart.Service.OrdersApi.Utility;
-using ShoppingCart.Service.OrdersApi.Data;
-using ShoppingCart.Service.OrdersApi.Models.Dto;
-using ShoppingCart.Service.OrdersApi.Models;
-using Microsoft.EntityFrameworkCore;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace ShoppingCart.Service.OrdersApi.Controllers
 {
@@ -15,122 +12,45 @@ namespace ShoppingCart.Service.OrdersApi.Controllers
     [ApiController]
     public class OrderAPIController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        private readonly ResponseDto _response;
-        private readonly IMapper _mapper;
-        private readonly IProductService _productService;
-        private readonly ICartService _cartService;
+        private readonly IOrderApplicationService _orderApplicationService;
 
-        public OrderAPIController(AppDbContext context, IMapper mapper,
-            IProductService productService, ICartService cartService)
+        public OrderAPIController(IOrderApplicationService orderApplicationService)
         {
-            this._context = context;
-            this._mapper = mapper;
-            this._response = new ResponseDto();
-            this._productService = productService;
-            this._cartService = cartService;
+            _orderApplicationService = orderApplicationService;
         }
-
 
         [Authorize]
         [HttpGet("GetAllOrder")]
-        public ResponseDto? GetAll(string? userId="")
-        {
-            try
-            {
-                IEnumerable<OrderHeaderModel> objList;
-                if(User.IsInRole(StaticData.RoleAdmin))
-                {
-                    objList=_context.OrderHeaders.Include(i=>i.OrderDetails).OrderByDescending(o=>o.OrderHeaderId).ToList();
-                }
-                else
-                {
-                    objList = _context.OrderHeaders.Include(i => i.OrderHeaderId).OrderByDescending(o => o.OrderHeaderId).ToList();
-                }
-                _response.Result = _mapper.Map<IEnumerable<OrderHeaderDto>>(objList);
-            }
-            catch (Exception ex)
-            {
-                _response.Message = ex.Message;
-                _response.IsSuccess = false;
-            }
-            return this._response;
-        }
+        public Task<ResponseDto> GetAll(string? userId = "", CancellationToken cancellationToken = default)
+            => _orderApplicationService.GetAllOrdersAsync(
+                GetAuthenticatedUserId(),
+                User.IsInRole(StaticData.RoleAdmin),
+                cancellationToken);
 
-        //[Authorize]
+        [Authorize]
         [HttpGet("GetOrder/{id:int}")]
-        public ResponseDto? GetOrderById(int id)
-        {
-            try
-            {
-                OrderHeaderModel orderHeaderModel = _context.OrderHeaders.Include(u => u.OrderDetails).First(x => x.OrderHeaderId == id); 
-                _response.Result=_mapper.Map<OrderHeaderDto>(orderHeaderModel);
-            }
-            catch (Exception ex)
-            {
-                _response.Message = ex.Message;
-                _response.IsSuccess = false;
-            }
-            return this._response;
-        }
-
+        public Task<ResponseDto> GetOrderById(int id, CancellationToken cancellationToken)
+            => _orderApplicationService.GetOrderByIdAsync(
+                id,
+                GetAuthenticatedUserId(),
+                User.IsInRole(StaticData.RoleAdmin),
+                cancellationToken);
 
         [Authorize]
         [HttpPost("CreateOrders")]
-        public async Task<ResponseDto> CreateOrder([FromBody] CartDto cartDto)
-            {
-            try
-            {
-                OrderHeaderDto orderHeaderDto = _mapper.Map<OrderHeaderDto>(cartDto.CartHeader);
-                orderHeaderDto.OrderTime = DateTime.Now;
-                orderHeaderDto.OrderStatus = StaticData.Status_Pending;
-                orderHeaderDto.OrderDetails = _mapper.Map<IEnumerable<OrderDetailsDto>>(cartDto.CartDetails);
-                
-                OrderHeaderModel orderHeaderModel = _mapper.Map<OrderHeaderModel>(orderHeaderDto);
-                await _context.OrderHeaders.AddAsync(orderHeaderModel);
-                await _context.SaveChangesAsync();
+        public Task<ResponseDto> CreateOrder([FromBody] CartDto cartDto, CancellationToken cancellationToken)
+            => _orderApplicationService.CreateOrderAsync(
+                cartDto,
+                GetAuthenticatedUserId(),
+                cancellationToken);
 
-                orderHeaderDto.OrderHeaderId = orderHeaderModel.OrderHeaderId;
-                _response.Result = orderHeaderDto;
-
-                // Remove cart when order is created
-                var cartResponse = await _cartService.RemoveCartWhenCheckout(cartDto.CartHeader!.Id);
-
-            }
-            catch (Exception ex)
-            {
-                _response.IsSuccess = false;
-                _response.Message = ex.ToString();
-            }
-            return _response;
-        }
-
-        [Authorize]
+        [Authorize(Roles = StaticData.RoleAdmin)]
         [HttpPut("UpdateOrderStatus/{orderId:int}")]
-        public async Task<ResponseDto> UpdateOrderStatus(int orderId, [FromBody] string newStatus)
-        {
-            try
-            {
-                OrderHeaderModel? orderHeader = await _context.OrderHeaders.Where(x => x.OrderHeaderId == orderId).FirstOrDefaultAsync();
-                if(orderHeader!=null)
-                {
-                    if(newStatus==StaticData.Status_Cancelled)
-                    {
-                        //we will give refund
-                        
-                    }
-                    orderHeader.OrderStatus = newStatus;
-                    _context.SaveChanges();
-                }
-            }
-            catch (Exception  ex)
-            {
-                _response.IsSuccess = false;
-                _response.Message = ex.ToString();
-            }
-            return _response;
-        }
+        public Task<ResponseDto> UpdateOrderStatus(int orderId, [FromBody] string newStatus, CancellationToken cancellationToken)
+            => _orderApplicationService.UpdateOrderStatusAsync(orderId, newStatus, cancellationToken);
 
-
+        private string? GetAuthenticatedUserId()
+            => User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+               User.FindFirstValue(JwtRegisteredClaimNames.Sub);
     }
 }

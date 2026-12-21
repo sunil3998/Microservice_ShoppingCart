@@ -1,4 +1,4 @@
-﻿namespace ShoppingCart.Service.OrdersApi.Models.Dto
+namespace ShoppingCart.Service.OrdersApi.Models.Dto
 {
     public class OrderHeaderDto
     {
@@ -14,7 +14,7 @@
         /// details of the order
         /// </summary>
         public string? Discount { get; set; }
-        public double OrderTotal { get; set; }
+        public decimal OrderTotal { get; set; }
         public DateTime OrderTime { get; set; } = DateTime.Now;
         public string OrderStatus { get; set; } = "Pending";
         public string PaymentStatus { get; set; } = "Pending";

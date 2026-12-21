@@ -1,22 +1,36 @@
 using AutoMapper;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ShoppingCart.Coupon;
 using ShoppingCart.Coupon.Data;
-using ShoppingCart.Coupon.Extentions;
-using System.Text;
+using ShoppingCart.Coupon.Extensions;
+using ShoppingCart.Coupon.Models.Dto;
+using ShoppingCart.Coupon.Repositories;
+using ShoppingCart.Coupon.Repositories.IRepositories;
+using ShoppingCart.Coupon.Services;
+using ShoppingCart.Coupon.Services.IServices;
+using ShoppingCart.Coupon.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 var Configuration = builder.Configuration;
 var Services = builder.Services;
 // Add services to the container.
 
+var connString = Configuration.GetConnectionString("connString");
+if (string.IsNullOrWhiteSpace(connString))
+{
+    throw new InvalidOperationException("ConnectionStrings:connString is missing. Configure it via User Secrets or environment variables.");
+}
+
 Services.AddControllers();
 Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(Configuration.GetConnectionString("connString"))
+    options => options.UseSqlServer(connString)
 );
+Services.AddScoped<ICouponRepository, CouponRepository>();
+Services.AddScoped<ICouponService, CouponService>();
+Services.AddScoped<IValidator<CouponsDto>, CouponDtoValidator>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(option=>

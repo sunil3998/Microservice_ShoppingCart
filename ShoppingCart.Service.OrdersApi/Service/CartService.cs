@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using ShoppingCart.Service.OrdersApi.Models.Dto;
 using ShoppingCart.Service.OrdersApi.Service.IService;
 
@@ -7,25 +7,23 @@ namespace ShoppingCart.Service.OrdersApi.Service
     public class CartService : ICartService
     {
         private readonly IHttpClientFactory _httpClientFactory;
-        private string cartUrl;
+        private const string CartUrl = "api/CartApi";
 
         public CartService(IHttpClientFactory httpClientFactory)
         {
-            this._httpClientFactory = httpClientFactory;
-            cartUrl = "api/CartApi";
+            _httpClientFactory = httpClientFactory;
         }
 
-        public async Task<ResponseDto> RemoveCartWhenCheckout(int cartHeaderId)
+        public async Task<ResponseDto> RemoveCartWhenCheckout(int cartHeaderId, CancellationToken cancellationToken = default)
         {
             var client = _httpClientFactory.CreateClient("Cart");
-            var response = await client.GetAsync($"{cartUrl}/RemoveCartWhenCheckout/{cartHeaderId}");
+            var response = await client.GetAsync($"{CartUrl}/RemoveCartWhenCheckout/{cartHeaderId}", cancellationToken);
             if (response.IsSuccessStatusCode)
             {
-                var apiResponse = response.Content.ReadAsStringAsync().Result;
+                var apiResponse = await response.Content.ReadAsStringAsync(cancellationToken);
 
-                return await Task.FromResult(
-                    JsonConvert.DeserializeObject<ResponseDto>(apiResponse)
-                    ?? new ResponseDto());
+                return JsonConvert.DeserializeObject<ResponseDto>(apiResponse)
+                    ?? new ResponseDto();
             }
             return new ResponseDto
             {
