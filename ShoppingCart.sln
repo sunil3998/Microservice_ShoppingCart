@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.10.12224.181 stable
+VisualStudioVersion = 18.10.12224.181
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "FrontEnd", "FrontEnd", "{DE352932-6C7E-49E6-A008-8BA3F68C2056}"
 EndProject
@@ -26,6 +26,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoppingCart.GatewaySolution", "ShoppingCart.GatewaySolution\ShoppingCart.GatewaySolution.csproj", "{C5EFFCA9-2231-4EB4-93FA-3C580D7737C9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShoppingCart.Common", "BuildingBlocks\ShoppingCart.Common\ShoppingCart.Common.csproj", "{379352F7-A35D-436E-895A-451CE0C941DF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BuildingBlocks", "BuildingBlocks", "{A3146D20-95EA-43D5-923E-8018C117D83B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -145,6 +147,7 @@ Global
 		{089DC457-8E7B-403B-9010-8AEFA8843C30} = {8E827036-5458-4555-AF41-DE54AA2AA06E}
 		{247548D2-26A7-48D1-8401-70BD32E80C2F} = {8E827036-5458-4555-AF41-DE54AA2AA06E}
 		{C5EFFCA9-2231-4EB4-93FA-3C580D7737C9} = {AC8C3071-9DCA-45C0-A142-05D5DA85E52E}
+		{379352F7-A35D-436E-895A-451CE0C941DF} = {A3146D20-95EA-43D5-923E-8018C117D83B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E746813D-84B7-4BC0-93B4-BF86D3167907}
