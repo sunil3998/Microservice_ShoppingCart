@@ -1,4 +1,5 @@
 using AutoMapper;
+using FluentValidation;
 using ShoppingCart.Service.CardsApi.Models.Dto;
 using ShoppingCart.Service.CartApi.Models;
 using ShoppingCart.Service.CartApi.Models.Dto;
@@ -107,11 +108,7 @@ namespace ShoppingCart.Service.CartApi.Service
             var validation = await _couponValidator.ValidateAsync(cartDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -120,14 +117,16 @@ namespace ShoppingCart.Service.CartApi.Service
                 var cartFromDb = await _cartRepository.GetHeaderByUserIdAsync(cartDto.CartHeader.UserId!, asNoTracking: false, cancellationToken);
                 if (cartFromDb == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Cart not found for user.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
 
                 cartFromDb.CouponCode = cartDto.CartHeader.CouponCode;
                 await _cartRepository.UpdateHeaderAsync(cartFromDb, cancellationToken);
                 response.Result = true;
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -148,11 +147,7 @@ namespace ShoppingCart.Service.CartApi.Service
             var validation = await _couponValidator.ValidateAsync(cartDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -161,14 +156,16 @@ namespace ShoppingCart.Service.CartApi.Service
                 var cartFromDb = await _cartRepository.GetHeaderByUserIdAsync(cartDto.CartHeader.UserId!, asNoTracking: false, cancellationToken);
                 if (cartFromDb == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Cart not found for user.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
 
                 cartFromDb.CouponCode = string.Empty;
                 await _cartRepository.UpdateHeaderAsync(cartFromDb, cancellationToken);
                 response.Result = true;
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -189,11 +186,7 @@ namespace ShoppingCart.Service.CartApi.Service
             var validation = await _upsertValidator.ValidateAsync(cartDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -260,9 +253,7 @@ namespace ShoppingCart.Service.CartApi.Service
                 var cartDetailsModel = await _cartRepository.GetDetailsByIdAsync(cartDetailsId, cancellationToken);
                 if (cartDetailsModel == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Cart item not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
 
                 var totalItemsInCart = await _cartRepository.CountDetailsByHeaderIdAsync(cartDetailsModel.CartHeaderId, cancellationToken);
@@ -278,6 +269,10 @@ namespace ShoppingCart.Service.CartApi.Service
                 }
 
                 response.Result = true;
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

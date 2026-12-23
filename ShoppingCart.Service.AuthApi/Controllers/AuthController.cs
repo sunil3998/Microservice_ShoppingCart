@@ -34,9 +34,7 @@ namespace ShoppingCart.Service.AuthApi.Controllers
             var validation = await _registerValidator.ValidateAsync(registrationRequestDto, cancellationToken);
             if (!validation.IsValid)
             {
-                _responseDto.IsSuccess = false;
-                _responseDto.Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));
-                return BadRequest(_responseDto);
+                throw new ValidationException(validation.Errors);
             }
 
             var registeredUser = await _authService.Register(registrationRequestDto);
@@ -69,9 +67,7 @@ namespace ShoppingCart.Service.AuthApi.Controllers
             var validation = await _loginValidator.ValidateAsync(loginRequestDto, cancellationToken);
             if (!validation.IsValid)
             {
-                _responseDto.IsSuccess = false;
-                _responseDto.Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));
-                return BadRequest(_responseDto);
+                throw new ValidationException(validation.Errors);
             }
 
             var loginResponse = await _authService.Login(loginRequestDto);

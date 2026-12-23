@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+	<ProjectReference Include="..\ShoppingCart.Common\ShoppingCart.Common.csproj" />
     <Compile Remove="Controllers\AuthApiController.cs" />
   </ItemGroup>
 

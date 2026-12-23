@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using ShoppingCart.Common.Api;
 using ShoppingCart.Service.ProductApi;
 using ShoppingCart.Service.ProductApi.Data;
 using ShoppingCart.Service.ProductApi.Extensions;
@@ -25,6 +26,7 @@ if (string.IsNullOrWhiteSpace(connString))
 }
 
 builder.Services.AddControllers();
+Services.AddGlobalExceptionHandling();
 Services.AddDbContext<AppDbContext>(
     options => options.UseSqlServer(connString)
 );
@@ -66,6 +68,7 @@ builder.AddAppAuthentication();
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+app.UseGlobalExceptionHandling("ShoppingCart.Service.ProductApi");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
