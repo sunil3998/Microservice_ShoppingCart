@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-	<ProjectReference Include="..\ShoppingCart.Common\ShoppingCart.Common.csproj" />
+	<ProjectReference Include="..\BuildingBlocks\ShoppingCart.Common\ShoppingCart.Common.csproj" />
     <Compile Remove="Controllers\AuthApiController.cs" />
   </ItemGroup>
 

@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-	<ProjectReference Include="..\ShoppingCart.Common\ShoppingCart.Common.csproj" />
+	<ProjectReference Include="..\BuildingBlocks\ShoppingCart.Common\ShoppingCart.Common.csproj" />
   </ItemGroup>
 
 </Project>
