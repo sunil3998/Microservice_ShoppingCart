@@ -61,11 +61,13 @@ namespace ShoppingCart.Service.ProductApi.Services
                 var product = await _productRepository.GetByIdAsync(id, cancellationToken);
                 if (product == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Product not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
                 response.Result = _mapper.Map<ProductsDto>(product);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -86,11 +88,7 @@ namespace ShoppingCart.Service.ProductApi.Services
             var validation = await _validator.ValidateAsync(productsDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -132,11 +130,7 @@ namespace ShoppingCart.Service.ProductApi.Services
             var validation = await _validator.ValidateAsync(productsDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -145,9 +139,7 @@ namespace ShoppingCart.Service.ProductApi.Services
                 var existingProduct = await _productRepository.GetByIdAsync(productsDto.Id, cancellationToken);
                 if (existingProduct == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Product not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
 
                 var product = _mapper.Map<ProductModel>(productsDto);
@@ -176,6 +168,10 @@ namespace ShoppingCart.Service.ProductApi.Services
                 response.Result = _mapper.Map<ProductsDto>(updated);
                 response.Message = "Product is updated successfully.";
             }
+            catch (KeyNotFoundException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to update product {ProductId}.", productsDto.Id);
@@ -198,15 +194,17 @@ namespace ShoppingCart.Service.ProductApi.Services
                 var product = await _productRepository.GetByIdAsync(id, cancellationToken);
                 if (product == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Product not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
 
                 DeleteLocalImageIfExists(product.ImageLocalPath);
                 await _productRepository.DeleteAsync(product, cancellationToken);
                 response.Result = _mapper.Map<ProductsDto>(product);
                 response.Message = "Product is deleted successfully.";
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

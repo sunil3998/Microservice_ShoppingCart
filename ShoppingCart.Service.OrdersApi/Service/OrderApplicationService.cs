@@ -69,9 +69,7 @@ namespace ShoppingCart.Service.OrdersApi.Service
                 var orderHeaderModel = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
                 if (orderHeaderModel == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Order not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
 
                 if (!isAdmin && orderHeaderModel.UserId != authenticatedUserId)
@@ -82,6 +80,10 @@ namespace ShoppingCart.Service.OrdersApi.Service
                 }
 
                 response.Result = _mapper.Map<OrderHeaderDto>(orderHeaderModel);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -107,11 +109,7 @@ namespace ShoppingCart.Service.OrdersApi.Service
             var validation = await _cartValidator.ValidateAsync(cartDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -197,11 +195,13 @@ namespace ShoppingCart.Service.OrdersApi.Service
                 var updated = await _orderRepository.UpdateStatusAsync(orderId, newStatus, cancellationToken);
                 if (!updated)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Order not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
                 response.Result = true;
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using ShoppingCart.Common.Api;
 using ShoppingCart.Service.AuthApi.Data;
 using ShoppingCart.Service.AuthApi.Models;
 using ShoppingCart.Service.AuthApi.Models.Dto;
@@ -43,6 +44,7 @@ Services.AddDbContext<AppDbContext>(
 Services.AddIdentity<ApplicationUser, IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddDefaultTokenProviders();
 Services.Configure<JwtOptions>(Configuration.GetSection("ApiSettings:JwtOptions"));
 builder.Services.AddControllers();
+Services.AddGlobalExceptionHandling();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -53,6 +55,7 @@ Services.AddScoped<IValidator<RegistrationRequestDto>, RegistrationRequestDtoVal
 Services.AddScoped<IValidator<LoginRequestDto>, LoginRequestDtoValidator>();
 
 var app = builder.Build();
+app.UseGlobalExceptionHandling("ShoppingCart.Service.AuthApi");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -2,6 +2,7 @@ using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using ShoppingCart.Common.Api;
 using ShoppingCart.Service.CardsApi;
 using ShoppingCart.Service.CartApi.Data;
 using ShoppingCart.Service.CartApi.Extensions;
@@ -25,6 +26,7 @@ if (string.IsNullOrWhiteSpace(connString))
 }
 
 builder.Services.AddControllers();
+Services.AddGlobalExceptionHandling();
 Services.AddHttpContextAccessor();
 Services.AddScoped<BackendApiAuthenticationHttpClientHandler>();
 Services.AddDbContext<AppDbContext>(
@@ -76,6 +78,7 @@ builder.AddAppAuthentication();
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+app.UseGlobalExceptionHandling("ShoppingCart.Service.CartApi");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

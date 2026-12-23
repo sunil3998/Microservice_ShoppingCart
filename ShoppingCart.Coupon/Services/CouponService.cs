@@ -56,11 +56,13 @@ namespace ShoppingCart.Coupon.Services
                 var coupon = await _couponRepository.GetByIdAsync(id, cancellationToken);
                 if (coupon == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Coupon not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
                 response.Result = _mapper.Map<CouponsDto>(coupon);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -84,11 +86,13 @@ namespace ShoppingCart.Coupon.Services
                 var coupon = await _couponRepository.GetByCodeAsync(couponCode.Trim(), cancellationToken);
                 if (coupon == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Coupon not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
                 response.Result = _mapper.Map<CouponsDto>(coupon);
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -109,11 +113,7 @@ namespace ShoppingCart.Coupon.Services
             var validation = await _validator.ValidateAsync(couponsDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -143,11 +143,7 @@ namespace ShoppingCart.Coupon.Services
             var validation = await _validator.ValidateAsync(couponsDto, cancellationToken);
             if (!validation.IsValid)
             {
-                return new ResponseDto
-                {
-                    IsSuccess = false,
-                    Message = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage))
-                };
+                throw new ValidationException(validation.Errors);
             }
 
             var response = new ResponseDto();
@@ -180,13 +176,15 @@ namespace ShoppingCart.Coupon.Services
                 var coupon = await _couponRepository.GetByIdAsync(id, cancellationToken);
                 if (coupon == null)
                 {
-                    response.IsSuccess = false;
-                    response.Message = "Coupon not found.";
-                    return response;
+                    throw new KeyNotFoundException();
                 }
                 await _couponRepository.DeleteAsync(coupon, cancellationToken);
                 response.Result = _mapper.Map<CouponsDto>(coupon);
                 response.Message = "Coupon is deleted successfully.";
+            }
+            catch (KeyNotFoundException)
+            {
+                throw;
             }
             catch (Exception ex)
             {

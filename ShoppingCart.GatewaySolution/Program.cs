@@ -1,5 +1,6 @@
 using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
+using ShoppingCart.Common.Api;
 using ShoppingCart.GatewaySolution.Extensions;
 using System.Threading.Tasks;
 
@@ -29,6 +30,7 @@ namespace ShoppingCart.GatewaySolution
             builder.AddAppAuthentication();
             var app = builder.Build();
 
+            app.UseGlobalExceptionHandling("ShoppingCart.GatewaySolution");
             app.UseCors("FrontendCors");
             app.MapGet("/", () => "Hello World!");
             await app.UseOcelot();
